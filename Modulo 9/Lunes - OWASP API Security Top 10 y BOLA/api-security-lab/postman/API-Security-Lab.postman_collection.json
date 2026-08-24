@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "API Security Lab - OWASP API Security BOLA BFLA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Authentication",
+      "item": [
+        { "name": "Login Alice", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"alice123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "const response = pm.response.json();", "pm.environment.set('aliceToken', response.accessToken);"] } }] },
+        { "name": "Login Bob", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"bob123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "const response = pm.response.json();", "pm.environment.set('bobToken', response.accessToken);"] } }] },
+        { "name": "Login Admin", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "const response = pm.response.json();", "pm.environment.set('adminToken', response.accessToken);"] } }] }
+      ]
+    },
+    {
+      "name": "01 - Demo Instructor",
+      "item": [
+        { "name": "1 - Login Alice", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"alice123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "const response = pm.response.json();", "pm.environment.set('aliceToken', response.accessToken);"] } }] },
+        { "name": "2 - Alice consulta su orden", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/10" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "pm.test('Order belongs to Alice', function () { pm.expect(pm.response.json().ownerId).to.eql(1001); });"] } }] },
+        { "name": "3 - Manipulación del ID: Alice ve orden de Bob", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable endpoint returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Response belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] },
+        { "name": "4 - Pregunta didáctica", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/11" }, "description": "Preguntar: ¿Falló la autenticación? ¿El JWT era inválido? ¿Entonces qué falló?" },
+        { "name": "5 - Mostrar código vulnerable", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/11" }, "description": "Ver OrderService#getOrderVulnerable." },
+        { "name": "6 - Probar versión corregida", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/secure/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unauthorized object is not exposed', function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"] } }] },
+        { "name": "7 - Alice todavía accede a sus recursos", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/secure/10" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }] }
+      ]
+    },
+    {
+      "name": "02 - Practica Guiada",
+      "item": [
+        { "name": "PUT vulnerable sobre orden de Bob", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"address\": \"Av. Ejemplo 123\"\n}" }, "url": "{{baseUrl}}/api/orders/11/shipping-address" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable PUT returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Modified order belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] },
+        { "name": "PUT seguro sobre orden de Bob", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"address\": \"Av. Ejemplo 123\"\n}" }, "url": "{{baseUrl}}/api/orders/secure/11/shipping-address" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unauthorized object is not exposed', function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"] } }] },
+        { "name": "DELETE vulnerable sobre orden de Bob", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/13" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable DELETE returns 204', function () { pm.response.to.have.status(204); });"] } }] },
+        { "name": "DELETE seguro sobre orden de Bob", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/secure/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unauthorized object is not exposed', function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"] } }] },
+        { "name": "Documento de Bob leído por Alice", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/documents/502" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable document endpoint returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Document belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] },
+        { "name": "URL con múltiples identificadores", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/users/1001/orders/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable nested endpoint returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Nested response still belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] }
+      ]
+    },
+    {
+      "name": "03 - Practica Aplicada",
+      "item": [
+        { "name": "Caso A - BOLA documentos", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/documents/502" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Evidence returns 200', function () { pm.response.to.have.status(200); });"] } }] },
+        { "name": "Caso B - BFLA admin", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/admin/users/1002" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable admin function returns 204', function () { pm.response.to.have.status(204); });"] } }] },
+        { "name": "Caso C - Exposición de perfil", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/profile/1001" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Vulnerable profile returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Internal fields are exposed', function () { pm.expect(pm.response.json()).to.have.property('passwordHash'); pm.expect(pm.response.json()).to.have.property('internalRiskScore'); });"] } }] },
+        { "name": "Caso D - Confianza en userId cliente", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/11/client-trust?userId=1002" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Client-controlled userId bypass returns 200', function () { pm.response.to.have.status(200); });", "pm.test('Response belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] }
+      ]
+    },
+    {
+      "name": "04 - Verificacion Soluciones",
+      "item": [
+        { "name": "Alice no lee orden Bob", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/secure/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unauthorized object is not exposed', function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"] } }] },
+        { "name": "Bob sí lee su orden", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{bobToken}}" }], "url": "{{baseUrl}}/api/orders/secure/11" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });", "pm.test('Order belongs to Bob', function () { pm.expect(pm.response.json().ownerId).to.eql(1002); });"] } }] },
+        { "name": "Alice no ejecuta admin seguro", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/admin/secure/users/1002" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Normal user receives 403', function () { pm.response.to.have.status(403); });"] } }] },
+        { "name": "Admin ejecuta admin seguro", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/admin/secure/users/1002" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin receives 204', function () { pm.response.to.have.status(204); });"] } }] }
+      ]
+    },
+    {
+      "name": "05 - Debrief",
+      "item": [
+        { "name": "Preguntas cierre", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }], "url": "{{baseUrl}}/api/orders/secure/10" }, "description": "Usar docs/DEBRIEF.md para preguntas 401/403/404, JWT válido, frontend, UUID y rutas /admin." }
+      ]
+    }
+  ]
+}

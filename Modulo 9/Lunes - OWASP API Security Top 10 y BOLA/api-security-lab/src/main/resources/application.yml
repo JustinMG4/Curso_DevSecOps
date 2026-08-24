@@ -1,0 +1,34 @@
+server:
+  address: 127.0.0.1
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:api_security_lab;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    com.devsecops.apisecuritylab: INFO
+
+lab:
+  jwt:
+    secret: local-training-secret-do-not-use-in-production-32-bytes
+    expiration-minutes: 60
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,56 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-08-23T22:21:54.035-05:00  INFO 19252 --- [           main] c.d.a.ApiSecurityLabApplication          : Starting ApiSecurityLabApplication v0.0.1-SNAPSHOT using Java 23.0.2 with PID 19252 (C:\Users\PC MASTER\OneDrive - UNIANDES\Documentos\Curso DevSecOps\Modulo 9\Lunes - OWASP API Security Top 10 y BOLA\api-security-lab\target\api-security-lab-0.0.1-SNAPSHOT.jar started by PC MASTER in C:\Users\PC MASTER\OneDrive - UNIANDES\Documentos\Curso DevSecOps\Modulo 9\Lunes - OWASP API Security Top 10 y BOLA\api-security-lab)
+2026-08-23T22:21:54.037-05:00  INFO 19252 --- [           main] c.d.a.ApiSecurityLabApplication          : No active profile set, falling back to 1 default profile: "default"
+2026-08-23T22:21:54.985-05:00  INFO 19252 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-08-23T22:21:55.037-05:00  INFO 19252 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 45 ms. Found 3 JPA repository interfaces.
+2026-08-23T22:21:55.683-05:00  INFO 19252 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-08-23T22:21:55.702-05:00  INFO 19252 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-08-23T22:21:55.703-05:00  INFO 19252 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-08-23T22:21:55.755-05:00  INFO 19252 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-08-23T22:21:55.757-05:00  INFO 19252 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1662 ms
+2026-08-23T22:21:55.789-05:00  INFO 19252 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-08-23T22:21:55.999-05:00  INFO 19252 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:api_security_lab user=SA
+2026-08-23T22:21:56.002-05:00  INFO 19252 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-08-23T22:21:56.019-05:00  INFO 19252 --- [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:api_security_lab'
+2026-08-23T22:21:56.197-05:00  INFO 19252 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-08-23T22:21:56.262-05:00  INFO 19252 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-08-23T22:21:56.300-05:00  INFO 19252 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-08-23T22:21:56.642-05:00  INFO 19252 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-08-23T22:21:57.546-05:00  INFO 19252 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-08-23T22:21:57.575-05:00  INFO 19252 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-08-23T22:21:58.177-05:00  WARN 19252 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 6e50f230-a04e-45d4-9415-0150e79a9910
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-08-23T22:21:58.210-05:00  INFO 19252 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-08-23T22:21:58.824-05:00  INFO 19252 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-08-23T22:21:58.840-05:00  INFO 19252 --- [           main] c.d.a.ApiSecurityLabApplication          : Started ApiSecurityLabApplication in 5.227 seconds (process running for 5.765)
+2026-08-23T22:22:05.218-05:00  INFO 19252 --- [0.1-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-08-23T22:22:05.218-05:00  INFO 19252 --- [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-08-23T22:22:05.219-05:00  INFO 19252 --- [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-08-23T22:22:05.478-05:00  INFO 19252 --- [0.1-8080-exec-4] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=10 ORDER_OWNER=1001 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:22:05.494-05:00  INFO 19252 --- [0.1-8080-exec-5] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:22:05.503-05:00  INFO 19252 --- [0.1-8080-exec-6] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 AUTHORIZATION_RESULT=DENIED
+2026-08-23T22:22:05.541-05:00  INFO 19252 --- [0.1-8080-exec-7] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1002 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=ALLOWED
+TARGET_USER=1002 FUNCTION=DELETE_USER AUTHORIZATION_RESULT=ROLE_ADMIN_ALLOWED
+2026-08-23T22:50:50.297-05:00  INFO 19252 --- [0.1-8080-exec-4] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=10 ORDER_OWNER=1001 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:50:50.304-05:00  INFO 19252 --- [0.1-8080-exec-5] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:50:50.310-05:00  INFO 19252 --- [0.1-8080-exec-6] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 AUTHORIZATION_RESULT=DENIED
+2026-08-23T22:50:50.339-05:00  INFO 19252 --- [0.1-8080-exec-7] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1002 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=ALLOWED
+TARGET_USER=1002 FUNCTION=DELETE_USER AUTHORIZATION_RESULT=ROLE_ADMIN_ALLOWED
+2026-08-23T22:52:33.069-05:00  INFO 19252 --- [0.1-8080-exec-3] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=10 ORDER_OWNER=1001 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:52:33.073-05:00  INFO 19252 --- [0.1-8080-exec-4] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=NOT_CHECKED
+2026-08-23T22:52:33.077-05:00  INFO 19252 --- [0.1-8080-exec-5] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1001 REQUESTED_ORDER=11 AUTHORIZATION_RESULT=DENIED
+2026-08-23T22:52:33.098-05:00  INFO 19252 --- [0.1-8080-exec-6] c.d.apisecuritylab.order.OrderService    : AUTHENTICATED_USER=1002 REQUESTED_ORDER=11 ORDER_OWNER=1002 AUTHORIZATION_RESULT=ALLOWED
+TARGET_USER=1002 FUNCTION=DELETE_USER AUTHORIZATION_RESULT=ROLE_ADMIN_ALLOWED
