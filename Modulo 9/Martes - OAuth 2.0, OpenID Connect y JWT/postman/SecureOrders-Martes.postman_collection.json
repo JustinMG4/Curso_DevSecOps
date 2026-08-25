@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "SecureOrders - Martes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      { "key": "tokenName", "value": "SecureOrders PKCE", "type": "string" },
+      { "key": "grant_type", "value": "authorization_code_with_pkce", "type": "string" },
+      { "key": "authUrl", "value": "{{base_url}}/oauth2/authorize", "type": "string" },
+      { "key": "accessTokenUrl", "value": "{{base_url}}/oauth2/token", "type": "string" },
+      { "key": "clientId", "value": "{{client_id}}", "type": "string" },
+      { "key": "clientSecret", "value": "", "type": "string" },
+      { "key": "callbackUrl", "value": "{{redirect_uri}}", "type": "string" },
+      { "key": "scope", "value": "openid profile orders.read orders.write orders.cancel", "type": "string" },
+      { "key": "client_authentication", "value": "body", "type": "string" },
+      { "key": "challengeAlgorithm", "value": "S256", "type": "string" },
+      { "key": "addTokenTo", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{base_url}}/actuator/health" } },
+        {
+          "name": "Obtener tokens de laboratorio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tokens de laboratorio disponibles', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const tokens = pm.response.json();",
+                  "pm.environment.set('access_token', tokens.valid);",
+                  "pm.environment.set('token_full', tokens.valid);",
+                  "pm.environment.set('token_readonly', tokens['missing-write-scope']);",
+                  "pm.environment.set('token_wrong_audience', tokens['wrong-audience']);",
+                  "pm.environment.set('token_missing_read_scope', tokens['missing-read-scope']);",
+                  "pm.environment.set('token_missing_write_scope', tokens['missing-write-scope']);",
+                  "pm.environment.set('token_cancel_scope', tokens['cancel-scope']);",
+                  "pm.environment.set('token_expired', tokens.expired);",
+                  "",
+                  "console.log('Tokens de laboratorio guardados en el environment activo.');"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/__lab/tokens" }
+        }
+      ]
+    },
+    {
+      "name": "01 - OAuth PKCE",
+      "item": [
+        {
+          "name": "OAuth Authorization Code + PKCE",
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                { "key": "tokenName", "value": "SecureOrders PKCE", "type": "string" },
+                { "key": "grant_type", "value": "authorization_code_with_pkce", "type": "string" },
+                { "key": "authUrl", "value": "{{base_url}}/oauth2/authorize", "type": "string" },
+                { "key": "accessTokenUrl", "value": "{{base_url}}/oauth2/token", "type": "string" },
+                { "key": "clientId", "value": "{{client_id}}", "type": "string" },
+                { "key": "clientSecret", "value": "", "type": "string" },
+                { "key": "callbackUrl", "value": "{{redirect_uri}}", "type": "string" },
+                { "key": "scope", "value": "openid profile orders.read orders.write orders.cancel", "type": "string" },
+                { "key": "client_authentication", "value": "body", "type": "string" },
+                { "key": "challengeAlgorithm", "value": "S256", "type": "string" },
+                { "key": "addTokenTo", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{base_url}}/api/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Demo",
+      "item": [
+        { "name": "GET orders - No Token", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/orders" } },
+        { "name": "GET orders - Access Token", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/api/orders" } },
+        { "name": "GET orders - ID Token", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{id_token}}" }], "url": "{{base_url}}/api/orders" } }
+      ]
+    },
+    {
+      "name": "03 - Guided Practice",
+      "item": [
+        { "name": "GET orders - Wrong Audience", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token_wrong_audience}}" }], "url": "{{base_url}}/api/orders" } },
+        { "name": "GET orders - Missing Read Scope", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token_missing_read_scope}}" }], "url": "{{base_url}}/api/orders" } },
+        { "name": "POST orders - Missing Write Scope", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token_missing_write_scope}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"product\": \"Monitor\",\n  \"quantity\": 2\n}" }, "url": "{{base_url}}/api/orders" } },
+        { "name": "POST orders - Invalid Quantity", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token_full}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"product\": \"Monitor\",\n  \"quantity\": -5\n}" }, "url": "{{base_url}}/api/orders" } }
+      ]
+    },
+    {
+      "name": "04 - Applied Practice",
+      "item": [
+        { "name": "Cancel Order - Read Only", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token_readonly}}" }], "url": "{{base_url}}/api/orders/1/cancel" } },
+        { "name": "Cancel Order - Cancel Scope", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token_cancel_scope}}" }], "url": "{{base_url}}/api/orders/1/cancel" } }
+      ]
+    }
+  ]
+}

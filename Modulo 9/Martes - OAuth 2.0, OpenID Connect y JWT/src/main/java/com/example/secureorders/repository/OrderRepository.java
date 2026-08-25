@@ -1,0 +1,13 @@
+package com.example.secureorders.repository;
+
+import com.example.secureorders.domain.Order;
+import java.util.List;
+import java.util.Optional;
+
+public interface OrderRepository {
+    List<Order> findAll();
+
+    Optional<Order> findById(Long id);
+
+    Order save(Order order);
+}

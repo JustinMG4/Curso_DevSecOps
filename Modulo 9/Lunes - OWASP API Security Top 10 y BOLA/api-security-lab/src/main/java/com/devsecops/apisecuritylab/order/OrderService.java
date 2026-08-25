@@ -21,7 +21,7 @@ public class OrderService {
      * INTENTIONALLY VULNERABLE
      * Training purpose only.
      */
-    public CustomerOrder getOrderVulnerable(Long orderId, Authentication authentication) {
+    public CustomerOrder    getOrderVulnerable(Long orderId, Authentication authentication) {
         CustomerOrder order = findOrder(orderId);
         log.info("AUTHENTICATED_USER={} REQUESTED_ORDER={} ORDER_OWNER={} AUTHORIZATION_RESULT=NOT_CHECKED",
             currentUser(authentication).userId(), orderId, order.getOwnerId());

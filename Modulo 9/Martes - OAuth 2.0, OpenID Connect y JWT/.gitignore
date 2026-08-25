@@ -1,0 +1,16 @@
+# Instructor-only materials
+docs/INSTRUCTOR_RUNBOOK.md
+docs/ANSWER_KEY.md
+solution/
+
+# Local IDE/editor metadata
+.idea/
+.vscode/
+
+# Build outputs
+target/
+student-starter/target/
+
+# OS metadata
+.DS_Store
+Thumbs.db
