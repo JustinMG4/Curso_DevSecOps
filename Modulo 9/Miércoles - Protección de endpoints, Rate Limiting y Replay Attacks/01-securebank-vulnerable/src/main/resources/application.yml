@@ -1,0 +1,28 @@
+server:
+  port: 8081
+spring:
+  profiles:
+    active: lab
+  datasource:
+    url: jdbc:h2:mem:securebankvuln;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+securebank:
+  jwt:
+    issuer: securebank-lab
+    secret: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    ttl: 30m
+  otp:
+    ttl: 5m
+  reports:
+    simulated-delay: 2500ms
+logging:
+  level:
+    com.securebank: INFO

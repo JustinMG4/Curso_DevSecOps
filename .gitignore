@@ -1,0 +1,19 @@
+# Local IDE / agent metadata
+.idea/
+.atl/
+.codegraph/
+**/.atl/
+
+# Java / Maven build output
+**/target/
+
+# Runtime logs
+*.log
+**/*.log
+
+# Wednesday lab private instructor/internal docs
+Modulo 9/Miércoles - Protección de endpoints, Rate Limiting y Replay Attacks/README.md
+Modulo 9/Miércoles - Protección de endpoints, Rate Limiting y Replay Attacks/INSTRUCTOR_GUIDE.md
+Modulo 9/Miércoles - Protección de endpoints, Rate Limiting y Replay Attacks/docs/
+Modulo 9/Miércoles - Protección de endpoints, Rate Limiting y Replay Attacks/01-securebank-vulnerable/README.md
+Modulo 9/Miércoles - Protección de endpoints, Rate Limiting y Replay Attacks/02-securebank-secure/README.md

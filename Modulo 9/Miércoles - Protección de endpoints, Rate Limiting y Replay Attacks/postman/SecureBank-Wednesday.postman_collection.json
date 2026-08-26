@@ -1,0 +1,558 @@
+{
+  "info": {
+    "name": "SecureBank Wednesday - Vulnerable vs Secure",
+    "description": "Coleccion explicita para explotar las vulnerabilidades en 01-securebank-vulnerable y comprobar las mitigaciones equivalentes en 02-securebank-secure.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "vulnerableBaseUrl", "value": "http://localhost:8081" },
+    { "key": "secureBaseUrl", "value": "http://localhost:8082" },
+    { "key": "vulnerableToken", "value": "" },
+    { "key": "secureToken", "value": "" },
+    { "key": "aliceAccount", "value": "ACC-100" },
+    { "key": "bobAccount", "value": "ACC-200" },
+    { "key": "idempotencyKey", "value": "TRX-001" },
+    { "key": "vulnerableOtp", "value": "" },
+    { "key": "secureOtp", "value": "" },
+    { "key": "vulnerableNonce", "value": "11111111-1111-4111-8111-111111111111" },
+    { "key": "secureNonce", "value": "22222222-2222-4222-8222-222222222222" },
+    { "key": "oldTimestamp", "value": "2020-01-01T00:00:00Z" }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup - Login ambos servidores",
+      "description": "Ejecutar primero estos logins. Guardan tokens separados para vulnerable y secure.",
+      "item": [
+        {
+          "name": "Login Alice - Vulnerable 8081",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vulnerable login returns token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('vulnerableToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{vulnerableBaseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"Alice123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login Alice - Secure 8082",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure login returns token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('secureToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{secureBaseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"Alice123!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Vulnerable - Explotar Rate Limiting",
+      "description": "Ejecutar 'Login wrong password - Vulnerable' varias veces con Runner. Resultado esperado: nunca aparece 429; las solicitudes siguen siendo procesadas.",
+      "item": [
+        {
+          "name": "Login wrong password - Vulnerable - repetir 6+ veces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vulnerable does not rate limit login', function () {",
+                  "  pm.expect(pm.response.code).to.not.equal(429);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Vulnerable: repetir en Runner. Debe seguir devolviendo error de credenciales, pero no 429.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{vulnerableBaseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Secure - Comprobar Rate Limiting",
+      "description": "Ejecutar 'Login wrong password - Secure' con Runner 6+ veces. Resultado esperado: los primeros intentos se procesan y luego aparece 429.",
+      "item": [
+        {
+          "name": "Login wrong password - Secure - repetir hasta 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure eventually returns 401 or 429', function () {",
+                  "  pm.expect([401, 429]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: repetir en Runner. Despues del limite debe devolver 429 Too Many Requests.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{secureBaseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Vulnerable - Explotar Throttling",
+      "description": "Ejecutar multiples requests concurrentes desde Runner o usar el test Java. Resultado esperado: los logs pueden mostrar active > 3.",
+      "item": [
+        {
+          "name": "Generate Account Statement - Vulnerable - concurrente",
+          "request": {
+            "description": "Vulnerable: enviar 10 en paralelo. Observar logs REPORT_START con active mayor a 3.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/reports/account-statement",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"{{aliceAccount}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Secure - Comprobar Throttling",
+      "description": "Ejecutar multiples requests concurrentes desde Runner o usar el test Java. Resultado esperado: active <= 3; si se satura, respuesta controlada 429.",
+      "item": [
+        {
+          "name": "Generate Account Statement - Secure - concurrente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure report is processed or rejected cleanly', function () {",
+                  "  pm.expect([200, 429]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: enviar 10 en paralelo. Nunca debe superar 3 reportes activos.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/reports/account-statement",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"{{aliceAccount}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Vulnerable - Explotar Replay Transfer",
+      "description": "Enviar First Request y luego Replay Same Idempotency Key. Resultado esperado: el saldo cambia dos veces porque la Idempotency-Key se ignora.",
+      "item": [
+        {
+          "name": "Transfer First - Vulnerable",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccount\": \"{{aliceAccount}}\",\n  \"destinationAccount\": \"{{bobAccount}}\",\n  \"amount\": 100.00\n}" }
+          }
+        },
+        {
+          "name": "Transfer Replay Same Idempotency Key - Vulnerable",
+          "request": {
+            "description": "Vulnerable: esta segunda solicitud vuelve a debitar porque no hay idempotencia.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccount\": \"{{aliceAccount}}\",\n  \"destinationAccount\": \"{{bobAccount}}\",\n  \"amount\": 100.00\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Secure - Comprobar Replay Transfer",
+      "description": "Enviar First Request y Replay Same Idempotency Key. Resultado esperado: se devuelve el mismo resultado sin segundo debito. Luego Same Key Different Payload debe devolver 409.",
+      "item": [
+        {
+          "name": "Transfer First - Secure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure first transfer accepted', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('secureTransactionId', pm.response.json().transactionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccount\": \"{{aliceAccount}}\",\n  \"destinationAccount\": \"{{bobAccount}}\",\n  \"amount\": 100.00\n}" }
+          }
+        },
+        {
+          "name": "Transfer Replay Same Idempotency Key - Secure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure replay returns original transaction', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().transactionId).to.eql(pm.collectionVariables.get('secureTransactionId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: misma key + mismo body no repite el efecto; devuelve resultado original.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccount\": \"{{aliceAccount}}\",\n  \"destinationAccount\": \"{{bobAccount}}\",\n  \"amount\": 100.00\n}" }
+          }
+        },
+        {
+          "name": "Transfer Same Key Different Payload - Secure - 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure rejects same key with different body', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: misma Idempotency-Key con otro monto/body debe devolver 409 Conflict.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccount\": \"{{aliceAccount}}\",\n  \"destinationAccount\": \"{{bobAccount}}\",\n  \"amount\": 500.00\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Vulnerable - Explotar Replay OTP",
+      "description": "Solicitar OTP, resetear password y reutilizar el mismo OTP. Resultado esperado: vulnerable permite el segundo uso.",
+      "item": [
+        {
+          "name": "Request OTP - Vulnerable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vulnerable OTP returned for lab', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('vulnerableOtp', pm.response.json().labOtp);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/auth/otp/request",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password - Vulnerable",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"otp\": \"{{vulnerableOtp}}\",\n  \"newPassword\": \"Alice123!\"\n}" }
+          }
+        },
+        {
+          "name": "Replay Same OTP - Vulnerable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vulnerable allows OTP replay', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Vulnerable: segundo uso del mismo OTP aceptado.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"otp\": \"{{vulnerableOtp}}\",\n  \"newPassword\": \"Alice123!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Secure - Comprobar Replay OTP",
+      "description": "Solicitar OTP, resetear password y reutilizar el mismo OTP. Resultado esperado: secure rechaza el segundo uso.",
+      "item": [
+        {
+          "name": "Request OTP - Secure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure OTP returned for lab', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('secureOtp', pm.response.json().labOtp);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/auth/otp/request",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password - Secure",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"otp\": \"{{secureOtp}}\",\n  \"newPassword\": \"Alice123!\"\n}" }
+          }
+        },
+        {
+          "name": "Replay Same OTP - Secure - rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('secure rejects OTP replay', function () { pm.expect([400, 401, 409]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: segundo uso del mismo OTP debe fallar porque Redis lo consumio.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"otp\": \"{{secureOtp}}\",\n  \"newPassword\": \"Alice123!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Vulnerable - Explotar Replay Nonce",
+      "description": "Crear beneficiario dos veces con el mismo X-Nonce. Resultado esperado: vulnerable acepta ambas solicitudes porque ignora nonce/timestamp.",
+      "item": [
+        {
+          "name": "Create Beneficiary Fresh Nonce - Vulnerable",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "X-Nonce", "value": "{{vulnerableNonce}}" },
+              { "key": "X-Timestamp", "value": "{{$isoTimestamp}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"ACC-300\",\n  \"alias\": \"Payroll\"\n}" }
+          }
+        },
+        {
+          "name": "Create Beneficiary Replay Same Nonce - Vulnerable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vulnerable allows nonce replay', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Vulnerable: mismo nonce aceptado de nuevo.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vulnerableToken}}" },
+              { "key": "X-Nonce", "value": "{{vulnerableNonce}}" },
+              { "key": "X-Timestamp", "value": "{{$isoTimestamp}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{vulnerableBaseUrl}}/api/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"ACC-300\",\n  \"alias\": \"Payroll\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Secure - Comprobar Replay Nonce",
+      "description": "Crear beneficiario dos veces con el mismo X-Nonce y probar timestamp viejo. Resultado esperado: replay y timestamp viejo son rechazados.",
+      "item": [
+        {
+          "name": "Create Beneficiary Fresh Nonce - Secure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('secure accepts fresh nonce', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "X-Nonce", "value": "{{secureNonce}}" },
+              { "key": "X-Timestamp", "value": "{{$isoTimestamp}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"ACC-300\",\n  \"alias\": \"Payroll\"\n}" }
+          }
+        },
+        {
+          "name": "Create Beneficiary Replay Same Nonce - Secure - rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('secure rejects nonce replay', function () { pm.expect([400, 409]).to.include(pm.response.code); });"]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: el mismo nonce debe fallar porque Redis ya lo registro con SET IF ABSENT.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "X-Nonce", "value": "{{secureNonce}}" },
+              { "key": "X-Timestamp", "value": "{{$isoTimestamp}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"ACC-300\",\n  \"alias\": \"Payroll\"\n}" }
+          }
+        },
+        {
+          "name": "Create Beneficiary Old Timestamp - Secure - rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('secure rejects old timestamp', function () { pm.expect([400, 409]).to.include(pm.response.code); });"]
+              }
+            }
+          ],
+          "request": {
+            "description": "Secure: timestamp viejo debe fallar aunque el nonce sea nuevo.",
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{secureToken}}" },
+              { "key": "X-Nonce", "value": "33333333-3333-4333-8333-333333333333" },
+              { "key": "X-Timestamp", "value": "{{oldTimestamp}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{secureBaseUrl}}/api/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"accountNumber\": \"ACC-301\",\n  \"alias\": \"Old Timestamp Demo\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
