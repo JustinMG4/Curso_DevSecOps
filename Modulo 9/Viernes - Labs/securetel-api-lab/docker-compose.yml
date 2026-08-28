@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: securetel-postgres
+    environment:
+      POSTGRES_DB: securetel
+      POSTGRES_USER: securetel
+      POSTGRES_PASSWORD: securetel
+    ports:
+      - "55432:5432"
+    volumes:
+      - securetel-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securetel -d securetel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  securetel-postgres-data:

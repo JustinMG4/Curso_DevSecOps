@@ -1,0 +1,31 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/securetel}
+    username: ${DB_USER:securetel}
+    password: ${DB_PASSWORD:securetel}
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:securetel-local-lab-secret-key-32-bytes-minimum}
+    expiration-seconds: 3600
+  client-restrictions:
+    enabled: true
+    blocked-user-agents:
+      - PostmanRuntime
+      - Firefox

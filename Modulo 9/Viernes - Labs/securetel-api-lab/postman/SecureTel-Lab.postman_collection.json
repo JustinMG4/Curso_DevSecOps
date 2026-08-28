@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "SecureTel Lab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" } }
+      ]
+    },
+    {
+      "name": "01 - Authentication",
+      "item": [
+        {
+          "name": "Login Agent",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.environment.set('agentToken', pm.response.json().accessToken);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"agent01\",\n  \"password\": \"Agent123!\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }
+        },
+        {
+          "name": "Login Supervisor",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.environment.set('supervisorToken', pm.response.json().accessToken);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"supervisor01\",\n  \"password\": \"Supervisor123!\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }
+        }
+      ]
+    },
+    {
+      "name": "02 - BOLA",
+      "item": [
+        { "name": "Agent Reads Own Case 101", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/cases/101" } },
+        { "name": "Agent Reads Other Agent Case 102", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/cases/{{caseId}}" } }
+      ]
+    },
+    {
+      "name": "03 - Function Authorization",
+      "item": [
+        { "name": "Agent Approves SIM Swap", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/sim-swaps/{{simSwapId}}/approve" } },
+        { "name": "Supervisor Approves SIM Swap", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{supervisorToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/sim-swaps/{{simSwapId}}/approve" } }
+      ]
+    },
+    {
+      "name": "04 - Replay",
+      "item": [
+        { "name": "Approve With Idempotency Key", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{supervisorToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/sim-swaps/502/approve" } },
+        { "name": "Replay Same Approval", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{supervisorToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/sim-swaps/502/approve" } }
+      ]
+    },
+    {
+      "name": "05 - User Agent",
+      "item": [
+        { "name": "Blocked Postman User-Agent", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "PostmanRuntime/7.40.0" }], "url": "{{baseUrl}}/api/cases/101" } },
+        { "name": "Spoofed Chrome User-Agent", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/cases/101" } }
+      ]
+    },
+    {
+      "name": "06 - Validation",
+      "item": [
+        { "name": "Create Invalid Case", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "body": { "mode": "raw", "raw": "{\n  \"customerId\": -10,\n  \"description\": \"\"\n}" }, "url": "{{baseUrl}}/api/cases" } },
+        { "name": "Create Valid Case", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "body": { "mode": "raw", "raw": "{\n  \"customerId\": 1,\n  \"description\": \"Customer reports intermittent connectivity again.\"\n}" }, "url": "{{baseUrl}}/api/cases" } }
+      ]
+    },
+    {
+      "name": "07 - Secure Verification",
+      "item": [
+        { "name": "Set Secure Base URL", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.environment.set('baseUrl', 'http://localhost:8081');"] } }], "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" } },
+        { "name": "Secure BOLA Should Be 404", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/cases/102" } },
+        { "name": "Secure Replay Should Be 409 On Duplicate", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{supervisorToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "User-Agent", "value": "Mozilla/5.0 Chrome/151" }], "url": "{{baseUrl}}/api/sim-swaps/501/approve" } }
+      ]
+    }
+  ]
+}
