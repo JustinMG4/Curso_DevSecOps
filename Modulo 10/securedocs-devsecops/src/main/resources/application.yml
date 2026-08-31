@@ -33,8 +33,9 @@ app:
     path-style-access: true
   vault:
     uri: ${VAULT_URI:http://localhost:8200}
-    token: ${VAULT_TOKEN:securedocs-root-token-lab-only}
-    secret-prefix: secret/data/securedocs
+    role-id-file: ${VAULT_ROLE_ID_FILE}
+    secret-id-file: ${VAULT_SECRET_ID_FILE}
+    secret-prefix: /v1/secret/data/securedocs
   upload:
     max-bytes: 10485760
     allowed-content-types: application/pdf,image/png,image/jpeg

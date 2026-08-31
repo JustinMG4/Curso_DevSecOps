@@ -9,4 +9,5 @@ app:
     endpoint: ${STORAGE_ENDPOINT:http://rustfs:9000}
   vault:
     uri: ${VAULT_URI:http://vault:8200}
-    token: ${VAULT_TOKEN}
+    role-id-file: ${VAULT_ROLE_ID_FILE:/run/secrets/vault_role_id}
+    secret-id-file: ${VAULT_SECRET_ID_FILE:/run/secrets/vault_secret_id}
