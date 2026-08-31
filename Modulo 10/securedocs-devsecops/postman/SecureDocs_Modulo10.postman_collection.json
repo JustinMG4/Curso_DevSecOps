@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "SecureDocs Modulo 10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "tokenUserA", "value": "" },
+    { "key": "tokenUserB", "value": "" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "documentIdUserA", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Login USER A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\"username\":\"usera\",\"password\":\"UserA123!\"}" }
+      }
+    },
+    {
+      "name": "02 Login USER B",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\"username\":\"userb\",\"password\":\"UserB123!\"}" }
+      }
+    },
+    {
+      "name": "03 Login ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"Admin123!\"}" }
+      }
+    },
+    {
+      "name": "04 Upload USER A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUserA}}" }],
+        "url": "{{baseUrl}}/api/documents",
+        "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] }
+      }
+    },
+    {
+      "name": "05 List USER A",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUserA}}" }],
+        "url": "{{baseUrl}}/api/documents"
+      }
+    },
+    {
+      "name": "06 BOLA Attempt USER B against USER A document",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUserB}}" }],
+        "url": "{{baseUrl}}/api/documents/{{documentIdUserA}}"
+      }
+    },
+    {
+      "name": "07 Admin List Documents",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": "{{baseUrl}}/api/admin/documents"
+      }
+    }
+  ]
+}

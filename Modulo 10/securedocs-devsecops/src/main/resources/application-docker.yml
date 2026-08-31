@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://rustfs:9000}
+  vault:
+    uri: ${VAULT_URI:http://vault:8200}
+    token: ${VAULT_TOKEN}
