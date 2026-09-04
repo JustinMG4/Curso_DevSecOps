@@ -11,5 +11,7 @@ public record DocumentResponse(
         long sizeBytes,
         String checksumSha256,
         String encryptionAlgorithm,
+        String bucketName,
+        String objectKey,
         DocumentStatus status,
         OffsetDateTime createdAt) {}

@@ -14,6 +14,8 @@ public final class DocumentMapper {
                 document.getSizeBytes(),
                 document.getChecksumSha256(),
                 document.getEncryptionAlgorithm(),
+                document.getBucketName(), // TODO-EVAL-METADATA: remove internal storage metadata from public responses.
+                document.getObjectKey(),
                 document.getStatus(),
                 document.getCreatedAt());
     }

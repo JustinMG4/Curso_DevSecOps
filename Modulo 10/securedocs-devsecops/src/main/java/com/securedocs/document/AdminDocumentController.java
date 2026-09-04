@@ -20,13 +20,13 @@ public class AdminDocumentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()") // TODO-EVAL-BFLA: restrict administrative document APIs back to hasRole('ADMIN').
     public Page<DocumentResponse> list(Pageable pageable) {
         return documentService.adminList(pageable);
     }
 
     @GetMapping("/{documentId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()") // TODO-EVAL-BFLA: restrict administrative document APIs back to hasRole('ADMIN').
     public DocumentResponse detail(@PathVariable UUID documentId) {
         return documentService.adminDetail(documentId);
     }

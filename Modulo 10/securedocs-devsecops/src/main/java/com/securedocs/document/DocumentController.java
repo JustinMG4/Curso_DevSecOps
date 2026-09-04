@@ -3,6 +3,7 @@ package com.securedocs.document;
 import com.securedocs.document.dto.DocumentDownload;
 import com.securedocs.document.dto.DocumentResponse;
 import com.securedocs.security.AuthenticatedUser;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
@@ -43,6 +44,13 @@ public class DocumentController {
         return documentService.list(user.id(), pageable);
     }
 
+    @GetMapping("/users/{ownerId}")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public Page<DocumentResponse> listByRequestedOwner(@PathVariable Long ownerId, Pageable pageable) {
+        // TODO-EVAL-IDENTITY: this trusts client-controlled identity instead of the authenticated principal.
+        return documentService.listForRequestedOwner(ownerId, pageable);
+    }
+
     @GetMapping("/{documentId}")
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public DocumentResponse detail(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID documentId) {
@@ -67,5 +75,12 @@ public class DocumentController {
     public ResponseEntity<Void> delete(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID documentId) {
         documentService.delete(user.id(), documentId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{documentId}/share")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public Map<String, String> share(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID documentId,
+                                     @RequestParam String targetEmail) {
+        return documentService.share(user.id(), documentId, targetEmail);
     }
 }

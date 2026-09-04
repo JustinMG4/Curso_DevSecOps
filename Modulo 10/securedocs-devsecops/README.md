@@ -2,6 +2,8 @@
 
 SecureDocs es una aplicación Spring Boot para el Módulo 10. Permite registrar usuarios, autenticarse con JWT y administrar documentos cifrados antes de almacenarlos en RustFS mediante API S3 compatible.
 
+> Rama `evaluacion-final`: esta variante contiene vulnerabilidades intencionales para la evaluación final práctica. Ver `docs/FINAL_EVALUATION_STUDENT_GUIDE.md`.
+
 ## Ruta rápida
 
 1. Entrar al proyecto:
@@ -72,7 +74,7 @@ curl -X POST http://localhost:8080/api/documents \
 | Vault | Modo dev con bootstrap automático de secretos de laboratorio. |
 | PostgreSQL | Flyway crea solo `users` y `documents`. |
 | Cifrado | AES-256-GCM antes de subir a RustFS. El payload almacena versión, IV y ciphertext. |
-| Ownership | Los usuarios consultan por `documentId + ownerId`; documentos ajenos responden `404`. |
+| Ownership | En la rama `evaluacion-final` hay fallas intencionales de BOLA/BFLA para que el estudiante las encuentre y corrija. |
 | Docker | La API se expone en `8080`; PostgreSQL usa `55432` solo para diagnóstico y evita conflicto con host `5432`. |
 
 ## Verificación local

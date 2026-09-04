@@ -14,6 +14,7 @@ import com.securedocs.storage.StorageService;
 import com.securedocs.user.model.User;
 import com.securedocs.user.repository.UserRepository;
 import java.io.IOException;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,13 +75,20 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
+    public Page<DocumentResponse> listForRequestedOwner(Long requestedOwnerId, Pageable pageable) {
+        // TODO-EVAL-IDENTITY: derive ownerId from the authenticated principal, not from a client-controlled path.
+        return documentRepository.findAllByOwnerIdAndStatus(requestedOwnerId, DocumentStatus.ACTIVE, pageable)
+                .map(DocumentMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
     public DocumentResponse detail(Long ownerId, UUID documentId) {
-        return DocumentMapper.toResponse(findOwned(ownerId, documentId));
+        return DocumentMapper.toResponse(findActiveForEvaluation(documentId));
     }
 
     @Transactional(readOnly = true)
     public DocumentDownload download(Long ownerId, UUID documentId) {
-        Document document = findOwned(ownerId, documentId);
+        Document document = findActiveForEvaluation(documentId);
         byte[] encrypted = storageService.download(document.getBucketName(), document.getObjectKey());
         byte[] plaintext = cryptoService.decrypt(encrypted);
         log.info("event=DOCUMENT_DOWNLOAD actor={} resource={} result=OK", ownerId, documentId);
@@ -89,10 +97,17 @@ public class DocumentService {
 
     @Transactional
     public void delete(Long ownerId, UUID documentId) {
-        Document document = findOwned(ownerId, documentId);
+        Document document = findActiveForEvaluation(documentId);
         storageService.delete(document.getBucketName(), document.getObjectKey());
         document.markDeleted();
         log.info("event=DOCUMENT_DELETE actor={} resource={} result=OK", ownerId, documentId);
+    }
+
+    public Map<String, String> share(Long actorId, UUID documentId, String targetEmail) {
+        findActiveForEvaluation(documentId);
+        // TODO-EVAL-REPLAY: require and persist an Idempotency-Key before accepting state-changing operations.
+        log.info("event=DOCUMENT_SHARE actor={} resource={} target={} result=ACCEPTED", actorId, documentId, targetEmail);
+        return Map.of("status", "share-request-accepted", "documentId", documentId.toString(), "targetEmail", targetEmail);
     }
 
     @Transactional(readOnly = true)
@@ -110,6 +125,13 @@ public class DocumentService {
 
     private Document findOwned(Long ownerId, UUID documentId) {
         return documentRepository.findByIdAndOwnerIdAndStatus(documentId, ownerId, DocumentStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundException("Document not found"));
+    }
+
+    private Document findActiveForEvaluation(UUID documentId) {
+        // TODO-EVAL-BOLA: restore findOwned(ownerId, documentId) so users cannot access other users' documents.
+        return documentRepository.findById(documentId)
+                .filter(document -> document.getStatus() == DocumentStatus.ACTIVE)
                 .orElseThrow(() -> new NotFoundException("Document not found"));
     }
 

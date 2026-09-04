@@ -47,6 +47,7 @@ public class AuthenticationService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        // TODO-EVAL-RATE-LIMIT: this controlled evaluation branch intentionally has no login throttling or lockout.
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         User user = (User) auth.getPrincipal();
